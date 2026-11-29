@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { HighlightsAdminClient } from "@/components/admin/HighlightsAdminClient";
 import {
   getAdminPanelKey,
@@ -11,6 +12,10 @@ import type { VenueRow } from "@/types/database";
 import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 export default async function HighlightsAdminPage({
   params,

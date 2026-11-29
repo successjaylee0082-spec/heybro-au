@@ -84,10 +84,6 @@ const nextConfig: NextConfig = {
       { key: "Cache-Control", value: "private, no-store, max-age=0" },
       { key: "X-Robots-Tag", value: "noindex, nofollow" },
     ];
-    const communityHeaders = [
-      { key: "Cache-Control", value: "private, no-store, max-age=0" },
-      { key: "X-Robots-Tag", value: "noindex, follow" },
-    ];
     return [
       { source: "/:path*", headers: securityHeaders },
       { source: "/admin/:path*", headers: privateHeaders },
@@ -96,9 +92,9 @@ const nextConfig: NextConfig = {
       { source: "/manage/:path*", headers: privateHeaders },
       { source: "/en/manage/:path*", headers: privateHeaders },
       { source: "/zh/manage/:path*", headers: privateHeaders },
+      { source: "/en/saved", headers: privateHeaders },
+      { source: "/zh/saved", headers: privateHeaders },
       { source: "/api/admin/:path*", headers: privateHeaders },
-      { source: "/en/community", headers: communityHeaders },
-      { source: "/zh/community", headers: communityHeaders },
     ];
   },
 };

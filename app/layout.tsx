@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: title, template: "%s · HeyBro" },
     description,
     applicationName: "HeyBro Directory",
-    robots: { index: false, follow: true },
+    robots: { index: true, follow: true },
     manifest: "/manifest.webmanifest",
     keywords: [
       "Australian nightlife",

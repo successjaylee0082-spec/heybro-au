@@ -4,7 +4,10 @@ import { CommunityPageClient } from "@/components/heybro/CommunityPageClient";
 import { isLocale } from "@/lib/i18n";
 
 export const metadata: Metadata = {
-  robots: { index: false, follow: true },
+  title: "Community Discussions",
+  description:
+    "Aussie nightlife community threads, Reddit discussions, and discreet tips for Sydney and Melbourne venues.",
+  robots: { index: true, follow: true },
 };
 
 export default async function CommunityPage({
