@@ -1,12 +1,21 @@
 -- Seed Sydney Asian Brothels category venues (asianbrothels.com.au scrape).
--- Idempotent: ON CONFLICT (slug) updates listing fields; preserves manager_pin /
--- is_managed / listing_tier / custom_highlights when already present.
--- Generated 2026-11-29 from sydney-asian-venues.json (+ confirmed Ginza / 533 / Kelly overrides).
+-- Idempotent via ON CONFLICT (slug).
+--
+-- Column set locked to public.venues as created by:
+--   supabase/migrations/20261104_scraped_venues.sql
+-- Later migrations (is_cbd, is_managed, listing_tier, manager_pin, custom_highlights)
+-- are intentionally omitted so this seed runs on databases that only applied the
+-- base venues table (matches live SQL Editor error: is_cbd does not exist).
+--
+-- INSERT / UPDATE columns used:
+--   slug, name, category, city, suburb, address, state, postcode,
+--   phone, website, hours, services, description, cover_image_url,
+--   lat, lng, source_url, source_name, source_id, is_fictional, updated_at
+-- (id / created_at use table defaults)
 
 begin;
 
--- NOTE: This scrape batch has no Haymarket-labelled venues; CBD / Surry Hills /
--- near-CBD sections are ordered first for directory priority.
+-- Ordering comments only (no is_cbd column). Haymarket not present in this scrape.
 
 -- ===== Sydney CBD (postcode 2000 / city centre) =====
 
@@ -14,7 +23,7 @@ insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   'jk80-gentlemen-club',
   'JK80 Gentlemen Club',
@@ -36,8 +45,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   'jk80-gentlemen-club',
   false,
-  true,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -60,11 +67,6 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 -- ===== Surry Hills (postcode 2010) =====
@@ -73,7 +75,7 @@ insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   'bellevue-12',
   'Bellevue 12',
@@ -95,8 +97,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   'bellevue-12',
   false,
-  true,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -119,18 +119,13 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   'ginza-club',
   'Ginza Club',
@@ -152,8 +147,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   'ginza-club',
   false,
-  true,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -176,18 +169,13 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   'ginza-empire',
   'Ginza Empire',
@@ -209,8 +197,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   'ginza-empire',
   false,
-  true,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -233,18 +219,13 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   'kyoto-206',
   'Kyoto 206',
@@ -266,8 +247,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   'kyoto-206',
   false,
-  true,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -290,18 +269,13 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   'sakura-57',
   'Sakura 57',
@@ -323,8 +297,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   'sakura-57',
   false,
-  true,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -347,18 +319,13 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   'top-359',
   'Top 359',
@@ -380,8 +347,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   'top-359',
   false,
-  true,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -404,11 +369,6 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 -- ===== Inner Sydney (near-CBD suburbs) =====
@@ -417,7 +377,7 @@ insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   'top-127',
   'Top 127',
@@ -439,8 +399,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   'top-127',
   false,
-  false,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -463,18 +421,13 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   'platinum-121',
   'Platinum 121',
@@ -496,8 +449,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   'platinum-121',
   false,
-  false,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -520,11 +471,6 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 -- ===== Greater Sydney / regional listings in category =====
@@ -533,7 +479,7 @@ insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   'fantasy-club-35',
   'Fantasy Club 35',
@@ -555,8 +501,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   'fantasy-club-35',
   false,
-  false,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -579,18 +523,13 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   'five-star-moon',
   'Five Star Moon',
@@ -612,8 +551,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   'five-star-moon',
   false,
-  false,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -636,18 +573,13 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   '57-burwood-brothel',
   '57 Burwood Brothel',
@@ -669,8 +601,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   '57-burwood-brothel',
   false,
-  false,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -693,18 +623,13 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   'kellys-asian-flowers',
   'Kelly''s Asian Flowers',
@@ -726,8 +651,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   'kellys-asian-flowers',
   false,
-  false,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -750,18 +673,13 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   '45-george',
   '45 George',
@@ -783,8 +701,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   '45-george',
   false,
-  false,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -807,18 +723,13 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   'midas-spa-sauna',
   'Midas Spa And Sauna',
@@ -840,8 +751,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   'midas-spa-sauna',
   false,
-  false,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -864,18 +773,13 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   'spring-house',
   'Spring House',
@@ -897,8 +801,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   'spring-house',
   false,
-  false,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -921,18 +823,13 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   'vixens-271',
   'Vixens 271',
@@ -954,8 +851,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   'vixens-271',
   false,
-  false,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -978,18 +873,13 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   'roseville-rose',
   'Roseville Rose',
@@ -1011,8 +901,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   'roseville-rose',
   false,
-  false,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -1035,18 +923,13 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   'royal-asians',
   'Royal Asians',
@@ -1068,8 +951,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   'royal-asians',
   false,
-  false,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -1092,18 +973,13 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   'asians-at-smithfield',
   'Asians at Smithfield',
@@ -1125,8 +1001,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   'asians-at-smithfield',
   false,
-  false,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -1149,18 +1023,13 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   'sweet-babe-181',
   'Sweet Babe 181',
@@ -1182,8 +1051,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   'sweet-babe-181',
   false,
-  false,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -1206,18 +1073,13 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   'jasmine-236',
   'Jasmine 236',
@@ -1239,8 +1101,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   'jasmine-236',
   false,
-  false,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -1263,18 +1123,13 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   'brothels-villawood',
   'Brothels Villawood',
@@ -1296,8 +1151,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   'brothels-villawood',
   false,
-  false,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -1320,18 +1173,13 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   'asian-star-gosford',
   'Asian Star Gosford',
@@ -1353,8 +1201,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   'asian-star-gosford',
   false,
-  false,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -1377,18 +1223,13 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 insert into public.venues (
   slug, name, category, city, suburb, address, state, postcode,
   phone, website, hours, services, description, cover_image_url,
   lat, lng, source_url, source_name, source_id,
-  is_fictional, is_cbd, listing_tier, updated_at
+  is_fictional, updated_at
 ) values (
   '533-willoughby',
   '533 Willoughby',
@@ -1410,8 +1251,6 @@ insert into public.venues (
   'asianbrothels.com.au',
   '533-willoughby',
   false,
-  false,
-  'free',
   now()
 )
 on conflict (slug) do update set
@@ -1434,11 +1273,6 @@ on conflict (slug) do update set
   source_name = excluded.source_name,
   source_id = excluded.source_id,
   is_fictional = false,
-  is_cbd = excluded.is_cbd or public.venues.is_cbd,
-  listing_tier = public.venues.listing_tier,
-  is_managed = public.venues.is_managed,
-  manager_pin = public.venues.manager_pin,
-  custom_highlights = public.venues.custom_highlights,
   updated_at = now();
 
 commit;
