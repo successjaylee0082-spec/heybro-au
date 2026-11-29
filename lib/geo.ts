@@ -1,4 +1,4 @@
-import { melbourneCbdPriority } from "@/lib/data";
+import { melbourneCbdPriority, sydneyCbdPriority } from "@/lib/data";
 import { listingTierSortRank } from "@/lib/listing-tier";
 import type { CityId, Venue } from "@/types";
 
@@ -17,7 +17,7 @@ export const CITY_CBD_CENTERS: Record<CityId, LatLng> = {
 /** Suburbs treated as inside the CBD core for Sydney / Melbourne. */
 const CBD_SUBURB_PATTERNS: Partial<Record<CityId, RegExp>> = {
   sydney:
-    /^(sydney(\s+cbd)?|cbd|circular quay|haymarket|chinatown|the rocks|barangaroo|wynyard|town hall|world square|darling harbour)$/i,
+    /^(sydney(\s+cbd)?|cbd|circular quay|haymarket|chinatown|the rocks|barangaroo|wynyard|town hall|world square|darling harbour|surry hills)$/i,
   melbourne:
     /^(melbourne(\s+cbd)?|cbd|docklands|carlton|east melbourne|southbank|south bank|flinders|king street|little bourke)$/i,
 };
@@ -200,11 +200,13 @@ export function enrichVenueDistance(
     distanceKm: origin ? distanceFromOriginKm : distanceFromCbdKm,
     fromLabel: origin ? "you" : "CBD",
   });
-  // Lower score sorts first: Melbourne CBD streets, CBD cluster, then proximity.
+  // Lower score sorts first: city core precincts, CBD cluster, then proximity.
   const proximity = distanceFromOriginKm ?? 9999;
-  const melPriority = melbourneCbdPriority({ ...venue, isCbd });
-  const sortScore =
-    melPriority * 100 + (isCbd ? 0 : 1000) + proximity;
+  const corePriority =
+    venue.city === "sydney"
+      ? sydneyCbdPriority({ ...venue, isCbd })
+      : melbourneCbdPriority({ ...venue, isCbd });
+  const sortScore = corePriority * 100 + (isCbd ? 0 : 1000) + proximity;
 
   return {
     ...venue,
@@ -245,11 +247,12 @@ export function sortVenuesByMode(
       byTierThen(a, b, (x, y) => x.sortScore - y.sortScore),
     );
   }
-  // Default: VIP first, Melbourne CBD streets, then CBD cluster / proximity.
+  // Default: VIP first, Sydney/Melbourne core precincts, then CBD / proximity.
   return ranked.sort((a, b) =>
     byTierThen(a, b, (x, y) => {
-      const mel =
-        melbourneCbdPriority(x) - melbourneCbdPriority(y);
+      const syd = sydneyCbdPriority(x) - sydneyCbdPriority(y);
+      if (syd !== 0) return syd;
+      const mel = melbourneCbdPriority(x) - melbourneCbdPriority(y);
       if (mel !== 0) return mel;
       if (x.isCbd !== y.isCbd) return x.isCbd ? -1 : 1;
       const da = x.distanceFromOriginKm ?? Number.POSITIVE_INFINITY;

@@ -4,11 +4,17 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
 import { useBookmarks } from "@/hooks/useBookmarks";
+import {
+  CITY_STORAGE_KEY,
+  DEFAULT_CITY,
+  isKnownCityId,
+} from "@/lib/cities";
 import { DEFAULT_VENUE_SORT, type VenueSortMode } from "@/lib/geo";
 import type { CategoryId, CityId } from "@/types";
 
@@ -31,13 +37,50 @@ type NavigationContextValue = {
 
 const NavigationContext = createContext<NavigationContextValue | null>(null);
 
+function readStoredCity(): CityId | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = params.get("city");
+    if (isKnownCityId(fromQuery)) return fromQuery;
+    const stored = window.localStorage.getItem(CITY_STORAGE_KEY);
+    if (isKnownCityId(stored)) return stored;
+  } catch {
+    // ignore storage / URL access errors
+  }
+  return null;
+}
+
+function persistCity(city: CityId) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(CITY_STORAGE_KEY, city);
+  } catch {
+    // ignore quota / private mode
+  }
+}
+
 export function NavigationProvider({ children }: { children: ReactNode }) {
-  const [city, setCity] = useState<CityId>("melbourne");
+  const [city, setCityState] = useState<CityId>(DEFAULT_CITY);
   const [category, setCategory] = useState<CategoryId | "all">("all");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<VenueSortMode>(DEFAULT_VENUE_SORT);
   const [toast, setToast] = useState<string | null>(null);
   const bookmarks = useBookmarks();
+
+  useEffect(() => {
+    const preferred = readStoredCity();
+    if (preferred && preferred !== city) {
+      setCityState(preferred);
+    }
+    // Hydrate once on mount from ?city= or localStorage.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const setCity = useCallback((next: CityId) => {
+    setCityState(next);
+    persistCity(next);
+  }, []);
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -69,6 +112,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
       category,
       city,
       query,
+      setCity,
       showToast,
       sort,
       toast,

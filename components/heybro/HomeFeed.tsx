@@ -17,7 +17,7 @@ import { useCopy } from "@/components/i18n/LocaleProvider";
 import { useNavigation } from "@/components/layout/NavigationProvider";
 import { Button } from "@/components/ui/button";
 import { useUserLocation } from "@/hooks/useUserLocation";
-import { cities } from "@/lib/cities";
+import { cities, DEFAULT_CITY } from "@/lib/cities";
 import {
   getSeedDirectoryVenues,
   MELBOURNE_VERIFIED_VENUES,
@@ -75,7 +75,7 @@ export function HomeFeed({
   // Instant seed-first list — never waits on Supabase / never starts empty.
   const venues = useMemo(() => {
     try {
-      const selectedCity = normalizeToken(city) || "melbourne";
+      const selectedCity = normalizeToken(city) || DEFAULT_CITY;
       const selectedCategory = normalizeToken(String(category || "all")) || "all";
       const catalog = safeArray(
         SEED_CATALOG.length > 0 ? SEED_CATALOG : unifiedVenues,
@@ -86,25 +86,25 @@ export function HomeFeed({
         city:
           selectedCity === "melbourne" || selectedCity === "sydney"
             ? selectedCity
-            : city,
+            : city || DEFAULT_CITY,
         category: selectedCategory === "all" ? "all" : category,
         sort,
         origin: sort === "cbd-distance" ? origin : null,
       });
 
-      if (next.length === 0 && selectedCity === "melbourne") {
+      if (next.length === 0 && selectedCity === "sydney") {
         next = filterVenues({
-          venues: safeArray(MELBOURNE_VERIFIED_VENUES),
-          city: "melbourne",
+          venues: safeArray(sydneyVenues),
+          city: "sydney",
           category: "all",
           sort: "cbd-distance",
         });
       }
 
-      if (next.length === 0 && selectedCity === "sydney") {
+      if (next.length === 0 && selectedCity === "melbourne") {
         next = filterVenues({
-          venues: safeArray(sydneyVenues),
-          city: "sydney",
+          venues: safeArray(MELBOURNE_VERIFIED_VENUES),
+          city: "melbourne",
           category: "all",
           sort: "cbd-distance",
         });
@@ -120,7 +120,7 @@ export function HomeFeed({
   const cbdCount = (venues || []).filter((venue) => venue.isCbd).length;
   const seedCount = safeArray(SEED_CATALOG).length;
   const suburbLinks = useMemo(() => {
-    const selected = isCityId(city) ? city : "melbourne";
+    const selected = isCityId(city) ? city : DEFAULT_CITY;
     return pairsFromVenues(safeArray(SEED_CATALOG)).filter(
       (pair) => pair.city === selected,
     );
@@ -166,7 +166,7 @@ export function HomeFeed({
 
       <div className="mb-6">
         <SuburbNavPills
-          city={isCityId(city) ? city : "melbourne"}
+          city={isCityId(city) ? city : DEFAULT_CITY}
           suburbs={suburbLinks}
           title={`${cities.find((item) => item.id === city)?.label || "City"} suburb guides`}
         />
@@ -201,7 +201,7 @@ export function HomeFeed({
 
       <VenueList
         venues={venues || []}
-        selectedCity={city || "melbourne"}
+        selectedCity={city || DEFAULT_CITY}
         selectedCategory={category || "all"}
       />
 
@@ -212,7 +212,9 @@ export function HomeFeed({
           sort === "cbd-distance"
             ? origin
               ? "CBD first, then distance from you"
-              : "VIP first, then Melbourne CBD (King / Little Bourke / Flinders / Southbank), then proximity"
+              : city === "melbourne"
+                ? "VIP first, then Melbourne CBD (King / Little Bourke / Flinders / Southbank), then proximity"
+                : "VIP first, then Sydney CBD (Haymarket / Surry Hills / CBD), then proximity"
             : VENUE_SORT_OPTIONS.find((item) => item.id === sort)?.label
         }`}
       </div>

@@ -1354,7 +1354,7 @@ function normalizeSeedCity(seed: SeedVenueRecord): CityId {
   if (slug === "melbourne" || seed.city.toLowerCase() === "melbourne") {
     return "melbourne";
   }
-  return "melbourne";
+  return "sydney";
 }
 
 function normalizeSeedCategory(value: string): CategoryId {
@@ -1870,4 +1870,25 @@ export function melbourneCbdPriority(
     return 1;
   }
   return 2;
+}
+
+/** Sydney CBD / Haymarket · Surry Hills · CBD priority (0 = top). */
+export function sydneyCbdPriority(
+  venue: Pick<Venue, "city" | "suburb" | "address" | "tags" | "isCbd">,
+): number {
+  if (venue.city !== "sydney") return 50;
+  const hay = `${venue.suburb} ${venue.address || ""} ${(venue.tags || []).join(" ")}`.toLowerCase();
+  if (/haymarket|chinatown|world square|liverpool\s*st/.test(hay)) return 0;
+  if (/surry\s*hills|riley\s*st|cleveland\s*st|albion\s*st|reservoir\s*st/.test(hay)) {
+    return 1;
+  }
+  if (
+    /\bcbd\b|sydney(\s+cbd)?|circular quay|the rocks|barangaroo|wynyard|town hall|george\s*st|erskine\s*st/.test(
+      hay,
+    )
+  ) {
+    return 2;
+  }
+  if (venue.isCbd) return 3;
+  return 4;
 }

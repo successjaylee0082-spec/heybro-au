@@ -117,7 +117,22 @@ export function pairsFromVenues(venues: Venue[]): CitySuburbPair[] {
     }
   }
   return [...map.values()].sort((a, b) => {
-    if (a.city !== b.city) return a.city.localeCompare(b.city);
+    // Prefer Sydney listings ahead of other cities in mixed catalogs.
+    if (a.city !== b.city) {
+      if (a.city === "sydney") return -1;
+      if (b.city === "sydney") return 1;
+      return a.city.localeCompare(b.city);
+    }
+    if (a.city === "sydney") {
+      const rank = (slug: string) => {
+        if (slug === "haymarket") return 0;
+        if (slug === "surry-hills") return 1;
+        if (slug === "cbd" || slug === "sydney-cbd") return 2;
+        return 50;
+      };
+      const delta = rank(a.suburbSlug) - rank(b.suburbSlug);
+      if (delta !== 0) return delta;
+    }
     return a.suburbSlug.localeCompare(b.suburbSlug);
   });
 }

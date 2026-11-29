@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { VenueList as BaseVenueList } from "@/components/VenueList";
+import { DEFAULT_CITY } from "@/lib/cities";
 import {
   getSeedDirectoryVenues,
   MELBOURNE_VERIFIED_VENUES,
@@ -62,7 +63,7 @@ const FALLBACK_CATALOG: Venue[] = (() => {
  */
 export function VenueList({
   venues,
-  selectedCity = "melbourne",
+  selectedCity = DEFAULT_CITY,
   selectedCategory = "all",
 }: {
   venues?: RankedVenue[] | Venue[] | null;
@@ -70,7 +71,7 @@ export function VenueList({
   selectedCategory?: CategoryId | "all" | string | null;
 }) {
   const displayVenues = useMemo(() => {
-    const city = selectedCity || "melbourne";
+    const city = selectedCity || DEFAULT_CITY;
     const category = selectedCategory || "all";
     const incoming = safeList(venues as Venue[] | null | undefined);
     const catalog = incoming.length > 0 ? incoming : FALLBACK_CATALOG;
@@ -83,11 +84,11 @@ export function VenueList({
 
     // City-specific hard fallbacks so neither Sydney nor Melbourne blanks.
     const token = normalizeToken(city);
-    if (token === "melbourne") {
-      return safeList(MELBOURNE_VERIFIED_VENUES) as RankedVenue[];
-    }
     if (token === "sydney") {
       return safeList(sydneyVenues) as RankedVenue[];
+    }
+    if (token === "melbourne") {
+      return safeList(MELBOURNE_VERIFIED_VENUES) as RankedVenue[];
     }
     return [] as RankedVenue[];
   }, [venues, selectedCity, selectedCategory]);
