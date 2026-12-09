@@ -3607,6 +3607,16 @@
   display: grid;
   gap: 10px;
 }
+.b2b-plan-radios {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.b2b-plan-radios legend {
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: #94a3b8;
+}
 .b2b-form label {
   display: grid;
   gap: 6px;

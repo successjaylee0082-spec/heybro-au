@@ -6,17 +6,19 @@ import type {
   VenueVisibility,
 } from "@/lib/venue-highlights";
 import {
-  ENTERPRISE_MONTHLY_PRICE,
+  ELITE_MONTHLY_PRICE,
+  normalizeListingTier,
   planLabelForTier,
   VIP_MONTHLY_PRICE,
 } from "@/lib/listing-tier";
 
 export type { VenueListingTier };
 
-export const VIP_PLAN_LABEL = `Managed VIP Elite · ${VIP_MONTHLY_PRICE}`;
-export const ENTERPRISE_PLAN_LABEL = `Enterprise Ultimate · ${ENTERPRISE_MONTHLY_PRICE}`;
+export const VIP_PLAN_LABEL = `VIP · ${VIP_MONTHLY_PRICE}`;
+export const ENTERPRISE_PLAN_LABEL = VIP_PLAN_LABEL;
+export const ELITE_PLAN_LABEL = `ELITE · ${ELITE_MONTHLY_PRICE}`;
 export const VIP_PLAN_NOTE =
-  "Verified elite profile · priority placement · direct booking open";
+  "Verified profile · priority placement · direct booking open";
 
 /** Standardized Canva-style section order for every venue page. */
 export const VENUE_TEMPLATE_SLOTS = [
@@ -38,7 +40,7 @@ export type VenueTemplateSlot = (typeof VENUE_TEMPLATE_SLOTS)[number];
 const DEFAULT_MANAGED_HOOKS: VenueHookBanner[] = [
   {
     title: "Elite Sydney Lineup · Instant 30/45/60min Booking & Verification",
-    subtitle: "VERIFIED ELITE · Call / WhatsApp / WeChat booking",
+    subtitle: "ELITE / VIP roster · Call / WhatsApp / WeChat booking",
   },
   {
     title: "Elite Melbourne Lineup · Instant 30/45/60min Booking & Verification",
@@ -56,29 +58,29 @@ const DEFAULT_MANAGED_HOOKS: VenueHookBanner[] = [
 
 const DEFAULT_FREE_HOOK: VenueHookBanner = {
   title: "Browse tonight's roster · Call to confirm availability",
-  subtitle: "Basic listing · upgrade to Managed VIP Elite for promo hooks",
+  subtitle: "Directory listing · upgrade to ELITE or VIP for promo hooks",
 };
+
+const DEFAULT_ELITE_BADGES: VenueHighlightBadge[] = [
+  {
+    kind: "promo",
+    label: "ELITE",
+    value: ELITE_PLAN_LABEL,
+    tone: "emerald",
+  },
+  { kind: "service", label: "Live Lineup", tone: "emerald" },
+  { kind: "event", label: "Local Priority", tone: "amber" },
+];
 
 const DEFAULT_VIP_BADGES: VenueHighlightBadge[] = [
   {
     kind: "promo",
-    label: "VIP Elite",
+    label: "VIP",
     value: VIP_PLAN_LABEL,
     tone: "violet",
   },
-  { kind: "service", label: "Live Lineup", tone: "emerald" },
+  { kind: "service", label: "Top Slot", tone: "emerald" },
   { kind: "event", label: "Priority Placement", tone: "amber" },
-];
-
-const DEFAULT_ENTERPRISE_BADGES: VenueHighlightBadge[] = [
-  {
-    kind: "promo",
-    label: "Ultimate",
-    value: ENTERPRISE_PLAN_LABEL,
-    tone: "violet",
-  },
-  { kind: "service", label: "Dedicated Concierge", tone: "emerald" },
-  { kind: "event", label: "Top Placement", tone: "amber" },
 ];
 
 function hashSeed(input: string): number {
@@ -96,15 +98,16 @@ export function resolveListingTier(options: {
 }): VenueListingTier {
   if (
     options.tier === "free" ||
-    options.tier === "managed" ||
+    options.tier === "elite" ||
     options.tier === "vip" ||
+    options.tier === "managed" ||
     options.tier === "enterprise"
   ) {
-    return options.tier;
+    return normalizeListingTier(options.tier);
   }
   if (!options.isManaged) return "free";
   if (options.managedBadge === "vip") return "vip";
-  return "managed";
+  return "elite";
 }
 
 export function defaultHookForVenue(options: {
@@ -127,12 +130,12 @@ export function defaultHookForVenue(options: {
       .trim();
     return { title: options.custom.title, subtitle: subtitle || undefined };
   }
-  if (options.tier === "free") return DEFAULT_FREE_HOOK;
-  if (options.tier === "enterprise") {
+  const tier = normalizeListingTier(options.tier);
+  if (tier === "free") return DEFAULT_FREE_HOOK;
+  if (tier === "vip") {
     return {
-      title:
-        "Enterprise Ultimate Lineup · Instant 30/45/60min Booking & Verification",
-      subtitle: "Dedicated concierge · top placement · multi-channel booking",
+      title: "VIP Top Slot · Instant 30/45/60min Booking & Verification",
+      subtitle: "Gold badge · pinned placement · multi-channel booking",
     };
   }
   const index = hashSeed(options.venueId) % DEFAULT_MANAGED_HOOKS.length;
@@ -148,7 +151,7 @@ export function enrichVisibilityForTemplate(options: {
   const tier = resolveListingTier({
     isManaged: options.visibility.isManaged,
     managedBadge: options.visibility.managedBadge,
-    tier: options.customHighlights?.tier,
+    tier: options.customHighlights?.tier || options.visibility.tier,
   });
   const hook = defaultHookForVenue({
     venueId: options.venueId,
@@ -159,20 +162,14 @@ export function enrichVisibilityForTemplate(options: {
 
   let badges = options.visibility.badges;
   if (tier !== "free" && badges.length < 2) {
-    const defaults =
-      tier === "enterprise" ? DEFAULT_ENTERPRISE_BADGES : DEFAULT_VIP_BADGES;
+    const defaults = tier === "vip" ? DEFAULT_VIP_BADGES : DEFAULT_ELITE_BADGES;
     badges = [...badges, ...defaults].slice(0, 6);
   }
 
   return {
     ...options.visibility,
     isManaged: tier !== "free",
-    managedBadge:
-      tier === "vip" || tier === "enterprise"
-        ? "vip"
-        : tier === "managed"
-          ? "pro"
-          : undefined,
+    managedBadge: tier === "vip" ? "vip" : tier === "elite" ? "pro" : undefined,
     tier,
     hook,
     badges,

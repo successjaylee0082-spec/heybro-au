@@ -3,7 +3,7 @@
 /**
  * Standardized Canva-style venue template.
  * Slots: Hero → Hook → Quick Info → Highlights → Staff → Pricing → Gallery → Contact CTA.
- * Tier styling: Basic ($49) vs Managed VIP Elite ($149) vs Enterprise ($249).
+ * Tier styling: Directory (free) vs ELITE ($199) vs VIP ($299).
  */
 
 import Link from "next/link";
@@ -208,10 +208,11 @@ export function VenueDetail({
       ) : (
         <div className="mb-3 flex flex-wrap items-center gap-2 px-1">
           <span className="inline-flex items-center rounded-md border border-neutral-800 bg-neutral-950/70 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-neutral-500">
-            Basic · Free listing
+            Directory listing
           </span>
           <span className="text-xs text-neutral-600">
-            Upgrade to Managed VIP Elite for neon placement and unlocked chat.
+            Upgrade to ELITE ($199) or VIP ($299) for neon placement and unlocked
+            chat.
           </span>
         </div>
       )}
@@ -401,13 +402,13 @@ export function VenueDetail({
         <RedditShareButton title={name} />
       </div>
 
-      {/* Day-5 sticky conversion bar — messaging unlocks on Managed VIP Elite+ */}
+      {/* Sticky conversion bar — messaging unlocks on ELITE / VIP */}
       <VenueStickyCtaBar
         phoneHref={phoneHref}
         whatsappHref={vipListing ? whatsappHref : undefined}
         wechat={vipListing ? liveConsumer.wechat : undefined}
         isVip={vipListing}
-        upgradeHref={withLocale(locale, "/partners#vip-upgrade")}
+        upgradeHref={withLocale(locale, "/partners#pricing")}
         venueId={venue.id}
         venueName={venue.name}
       />

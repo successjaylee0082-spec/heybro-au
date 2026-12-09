@@ -78,18 +78,24 @@ export function mapVenueRow(row: VenueRow): Venue {
     ? row.services.filter((item): item is string => typeof item === "string")
     : [];
   const highlights = parseCustomHighlights(row.custom_highlights);
+  const rawTier =
+    row.listing_tier || highlights.tier || undefined;
   const listingTier =
-    row.listing_tier === "vip" ||
-    row.listing_tier === "managed" ||
-    row.listing_tier === "free" ||
-    row.listing_tier === "enterprise"
-      ? row.listing_tier
-      : highlights.tier || undefined;
+    rawTier === "free" ||
+    rawTier === "elite" ||
+    rawTier === "vip" ||
+    rawTier === "managed" ||
+    rawTier === "enterprise"
+      ? rawTier === "managed"
+        ? "elite"
+        : rawTier === "enterprise"
+          ? "vip"
+          : rawTier
+      : undefined;
   const isManaged =
     Boolean(row.is_managed) ||
-    listingTier === "managed" ||
-    listingTier === "vip" ||
-    listingTier === "enterprise";
+    listingTier === "elite" ||
+    listingTier === "vip";
   const base: Venue = {
     id: row.slug || row.id,
     name: row.name,
@@ -121,7 +127,7 @@ export function mapVenueRow(row: VenueRow): Venue {
       promo: highlights.promo,
       hook: highlights.hook,
       managedBadge: highlights.managedBadge,
-      tier: listingTier || highlights.tier || (isManaged ? "managed" : "free"),
+      tier: listingTier || highlights.tier || (isManaged ? "elite" : "free"),
       wechat: highlights.wechat,
       whatsapp: highlights.whatsapp,
       telegram: highlights.telegram,

@@ -38,7 +38,7 @@ export type VenueRow = {
   source_id: string | null;
   is_fictional: boolean | null;
   is_managed?: boolean | null;
-  listing_tier?: "free" | "managed" | "vip" | "enterprise" | null;
+  listing_tier?: "free" | "elite" | "vip" | "managed" | "enterprise" | null;
   custom_highlights?: Record<string, unknown> | null;
   /** Owner manage-desk PIN. Never select this from public/anon clients. */
   manager_pin?: string | null;

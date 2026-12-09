@@ -5,7 +5,6 @@ import { WeChatQrDialog } from "@/components/heybro/WeChatQrDialog";
 import { WhatsAppIcon } from "@/components/heybro/WhatsAppIcon";
 import { trackVenueContact } from "@/lib/analytics";
 import type { WeChatContact } from "@/lib/booking-links";
-import { VIP_MONTHLY_PRICE } from "@/lib/listing-tier";
 
 /**
  * Mobile sticky bottom action bar for TikTok / Reels / Reddit traffic.
@@ -64,10 +63,10 @@ export function VenueStickyCtaBar({
           </span>
         )}
         <a
-          href={upgradeHref || "/partners#vip-upgrade"}
+          href={upgradeHref || "/partners#pricing"}
           className="sticky-cta sticky-cta-upgrade min-h-12 touch-manipulation"
         >
-          Unlock VIP messaging · {VIP_MONTHLY_PRICE}
+          Unlock ELITE / VIP messaging
         </a>
       </div>
     );

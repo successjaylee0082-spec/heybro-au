@@ -1,67 +1,26 @@
 "use client";
 
 import { ArrowRight, Check, Crown, Sparkles } from "lucide-react";
-import { buildWhatsAppHref } from "@/lib/booking-links";
+import {
+  AD_PLANS,
+  type AdPlan,
+  type AdPlanId,
+} from "@/lib/listing-tier";
 
-interface Plan {
-  id: "elite" | "vip";
-  name: string;
-  price: number;
-  period: string;
-  badge?: string;
-  description: string;
-  highlight: boolean;
-  features: string[];
-  ctaText: string;
-}
-
-const PLANS: Plan[] = [
-  {
-    id: "elite",
-    name: "ELITE",
-    price: 199,
-    period: "/ month",
-    description:
-      "Essential visibility and instant customer inquiry setup for growing venues.",
-    highlight: false,
-    features: [
-      "7-Day Free Trial (Pay only if satisfied)",
-      "Dedicated Mobile Landing Page (Menu, Location, Rules)",
-      "One-Click Direct Contact Button (SMS / WhatsApp / Call)",
-      "Priority Listing in Local Area Category",
-      "Live Click & Inquiry Counter",
-      "1x Free Info/Photo Update per Month",
-    ],
-    ctaText: "Start 7-Day Free ELITE Trial",
-  },
-  {
-    id: "vip",
-    name: "VIP",
-    price: 299,
-    period: "/ month",
-    badge: "MOST POPULAR · TOP EXPOSURE",
-    description:
-      "Maximum top-of-page exposure to capture peak traffic and direct bookings.",
-    highlight: true,
-    features: [
-      "7-Day Free Trial (Zero upfront risk)",
-      "Pinned #1–#3 Top VIP Slot on Main & Suburb Pages",
-      "Premium VIP Badge & Highlighted Gold Border",
-      "Custom Multi-Language Landing Page (EN / ZH / KO)",
-      "Direct Instant Call & Messenger Routing",
-      "Unlimited Priority Photo & Info Updates",
-    ],
-    ctaText: "Claim 7-Day Free VIP Slot",
-  },
-];
-
-export function PricingPlans() {
-  const handleSelectPlan = (plan: Plan) => {
-    const href = buildWhatsAppHref(
-      null,
-      `Hi HeyBro, I'd like to start the 7-day free trial for the ${plan.name} ($${plan.price}) plan.`,
-    );
-    window.open(href, "_blank", "noopener,noreferrer");
+export function PricingPlans({
+  onSelectPlan,
+}: {
+  onSelectPlan?: (planId: AdPlanId) => void;
+}) {
+  const handleSelectPlan = (plan: AdPlan) => {
+    onSelectPlan?.(plan.id);
+    const lead = document.getElementById("partner-lead");
+    if (lead) {
+      lead.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    // Fallback deep-link if form is missing on this surface.
+    window.location.hash = "partner-lead";
   };
 
   return (
@@ -88,7 +47,7 @@ export function PricingPlans() {
         </div>
 
         <div className="grid grid-cols-1 items-stretch gap-8 md:grid-cols-2">
-          {PLANS.map((plan) => (
+          {AD_PLANS.map((plan) => (
             <div
               key={plan.id}
               className={`relative flex flex-col justify-between rounded-2xl p-8 transition-all ${
@@ -104,20 +63,18 @@ export function PricingPlans() {
               ) : null}
 
               <div>
-                <div className="mb-4 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    {plan.highlight ? (
-                      <Crown className="h-6 w-6 text-amber-400" aria-hidden />
-                    ) : (
-                      <Sparkles
-                        className="h-6 w-6 text-neutral-300"
-                        aria-hidden
-                      />
-                    )}
-                    <h3 className="text-2xl font-bold tracking-wide">
-                      {plan.name}
-                    </h3>
-                  </div>
+                <div className="mb-4 flex items-center gap-2">
+                  {plan.highlight ? (
+                    <Crown className="h-6 w-6 text-amber-400" aria-hidden />
+                  ) : (
+                    <Sparkles
+                      className="h-6 w-6 text-neutral-300"
+                      aria-hidden
+                    />
+                  )}
+                  <h3 className="text-2xl font-bold tracking-wide">
+                    {plan.name}
+                  </h3>
                 </div>
 
                 <p className="min-h-10 text-sm text-neutral-400">
@@ -126,7 +83,7 @@ export function PricingPlans() {
 
                 <div className="my-6 flex items-baseline gap-1 border-b border-neutral-800 pb-6">
                   <span className="text-4xl font-extrabold text-white md:text-5xl">
-                    ${plan.price}
+                    ${plan.priceAud}
                   </span>
                   <span className="text-sm font-medium text-neutral-400">
                     AUD {plan.period}

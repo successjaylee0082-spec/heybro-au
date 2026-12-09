@@ -25,6 +25,7 @@ import { categoryLabel, cityLabel } from "@/lib/cities";
 import { resolveCardPoseCover } from "@/lib/directory-covers";
 import { withLocale } from "@/lib/i18n";
 import {
+  ELITE_MONTHLY_PRICE,
   isVipListing,
   resolveVenueListingTier,
   VIP_BADGE_ELITE,
@@ -200,7 +201,7 @@ export function VenueCard({ venue }: { venue: Venue }) {
             </span>
           ) : (
             <span className="inline-flex items-center rounded-md border border-neutral-800 bg-neutral-950/70 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
-              Basic · $49/mo
+              Directory
             </span>
           )}
         </div>
@@ -362,7 +363,7 @@ export function VenueCard({ venue }: { venue: Venue }) {
               <span
                 className={`${CTA_BASE} cursor-not-allowed opacity-45`}
                 aria-disabled="true"
-                title={`Upgrade to Managed VIP Elite · ${VIP_MONTHLY_PRICE}`}
+                title={`Upgrade to ELITE · ${ELITE_MONTHLY_PRICE} or VIP · ${VIP_MONTHLY_PRICE}`}
               >
                 <Lock className="h-3.5 w-3.5" />
                 WhatsApp
@@ -370,7 +371,7 @@ export function VenueCard({ venue }: { venue: Venue }) {
               <span
                 className={`${CTA_BASE} cursor-not-allowed opacity-45`}
                 aria-disabled="true"
-                title={`Upgrade to Managed VIP Elite · ${VIP_MONTHLY_PRICE}`}
+                title={`Upgrade to ELITE · ${ELITE_MONTHLY_PRICE} or VIP · ${VIP_MONTHLY_PRICE}`}
               >
                 <Lock className="h-3.5 w-3.5" />
                 WeChat
@@ -396,11 +397,12 @@ export function VenueCard({ venue }: { venue: Venue }) {
 
         {!managed ? (
           <p className="listing-upgrade-hint mb-0 mt-1 text-xs text-neutral-500">
-            Direct chat unlocks on Managed VIP Elite · {VIP_MONTHLY_PRICE}
+            Direct chat unlocks on ELITE · {ELITE_MONTHLY_PRICE} or VIP ·{" "}
+            {VIP_MONTHLY_PRICE}
           </p>
         ) : elite ? (
           <p className="listing-upgrade-hint mb-0 mt-1 text-xs font-medium text-rose-300/80">
-            Verified Elite · priority placement · direct booking open
+            Paid plan · priority placement · direct booking open
           </p>
         ) : null}
       </div>

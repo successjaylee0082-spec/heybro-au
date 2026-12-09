@@ -1592,10 +1592,10 @@ export function seedVenueToDirectoryVenue(
     isEnterprise;
   const coords = SEED_COORDS[seed.id];
   const amenities = amenitiesFromTags(seed.tags);
-  const listingTier = isEnterprise
-    ? ("enterprise" as const)
-    : isVip
-      ? ("vip" as const)
+  const listingTier = isEnterprise || isVip
+    ? ("vip" as const)
+    : isVerifiedElite
+      ? ("elite" as const)
       : ("free" as const);
   const messaging: VenueMessagingHandles = {
     phone: seed.messaging?.phone || seed.phone,
@@ -1668,8 +1668,8 @@ export function seedVenueToDirectoryVenue(
           hook: {
             title: seed.description.split(".")[0],
             subtitle: isEnterprise
-              ? "Enterprise Ultimate · dedicated concierge booking"
-              : "Managed VIP Elite · instant course booking",
+              ? "VIP · dedicated concierge booking"
+              : "ELITE · instant course booking",
           },
         }
       : {
@@ -1677,7 +1677,7 @@ export function seedVenueToDirectoryVenue(
         },
     profile: {
       tierLabel: isEnterprise
-        ? "Enterprise Ultimate"
+        ? "VIP"
         : isVip
           ? "VIP Suite"
           : "Basic",

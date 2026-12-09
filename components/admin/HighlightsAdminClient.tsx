@@ -64,13 +64,15 @@ export function HighlightsAdminClient({
   const [hookSubtitle, setHookSubtitle] = useState(
     selected?.rawHighlights.hook?.subtitle || "",
   );
-  const [tier, setTier] = useState<"free" | "managed" | "vip" | "enterprise">(
-    selected?.rawHighlights.tier ||
-      (selected?.isManaged
-        ? selected.rawHighlights.managedBadge === "vip"
-          ? "vip"
-          : "managed"
-        : "free"),
+  const [tier, setTier] = useState<"free" | "elite" | "vip">(
+    selected?.rawHighlights.tier === "vip" ||
+      selected?.rawHighlights.tier === "enterprise"
+      ? "vip"
+      : selected?.rawHighlights.tier === "elite" ||
+          selected?.rawHighlights.tier === "managed" ||
+          selected?.isManaged
+        ? "elite"
+        : "free",
   );
   const [status, setStatus] = useState<string>("");
   const [saving, setSaving] = useState(false);
@@ -93,12 +95,14 @@ export function HighlightsAdminClient({
     setHookTitle(venue.rawHighlights.hook?.title || "");
     setHookSubtitle(venue.rawHighlights.hook?.subtitle || "");
     setTier(
-      venue.rawHighlights.tier ||
-        (venue.isManaged
-          ? venue.rawHighlights.managedBadge === "vip"
-            ? "vip"
-            : "managed"
-          : "free"),
+      venue.rawHighlights.tier === "vip" ||
+        venue.rawHighlights.tier === "enterprise"
+        ? "vip"
+        : venue.rawHighlights.tier === "elite" ||
+            venue.rawHighlights.tier === "managed" ||
+            venue.isManaged
+          ? "elite"
+          : "free",
     );
   }
 
@@ -128,8 +132,8 @@ export function HighlightsAdminClient({
     setSaving(true);
     setStatus("");
     const nextManaged = tier !== "free" ? true : isManaged;
-    const customHighlights: CustomHighlights = {
-      managedBadge: tier === "vip" ? "vip" : managedBadge,
+      const customHighlights: CustomHighlights = {
+      managedBadge: tier === "vip" ? "vip" : tier === "elite" ? "pro" : managedBadge,
       tier,
       badges: badges.filter((badge) => badge.label.trim()),
       hook: hookTitle.trim()
@@ -219,7 +223,7 @@ export function HighlightsAdminClient({
           <h1>Visibility highlights</h1>
           <p>
             Configure the Canva-style template hooks, neon badges, and listing
-            tiers (Basic $49 · Managed VIP Elite $149 · Enterprise $249).
+            tiers (ELITE $199 · VIP $299).
           </p>
         </div>
       </div>
@@ -245,21 +249,16 @@ export function HighlightsAdminClient({
           <select
             value={tier}
             onChange={(event) => {
-              const next = event.target.value as
-                | "free"
-                | "managed"
-                | "vip"
-                | "enterprise";
+              const next = event.target.value as "free" | "elite" | "vip";
               setTier(next);
               setIsManaged(next !== "free");
-              if (next === "vip" || next === "enterprise") setManagedBadge("vip");
-              if (next === "managed") setManagedBadge("pro");
+              if (next === "vip") setManagedBadge("vip");
+              if (next === "elite") setManagedBadge("pro");
             }}
           >
-            <option value="free">Basic · $49/mo</option>
-            <option value="managed">Managed VIP · $149/mo</option>
-            <option value="vip">Managed VIP Elite · $149/mo</option>
-            <option value="enterprise">Enterprise Ultimate · $249/mo</option>
+            <option value="free">Unpaid directory</option>
+            <option value="elite">ELITE · $199/mo</option>
+            <option value="vip">VIP · $299/mo</option>
           </select>
         </label>
         <label className="admin-field">
@@ -271,8 +270,8 @@ export function HighlightsAdminClient({
             }
             disabled={tier === "free"}
           >
-            <option value="pro">PRO MANAGED</option>
-            <option value="vip">VERIFIED VIP</option>
+            <option value="pro">ELITE</option>
+            <option value="vip">VIP</option>
           </select>
         </label>
       </div>

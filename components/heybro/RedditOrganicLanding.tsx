@@ -11,7 +11,7 @@ const SAFETY_BADGES = [
   {
     id: "verified",
     label: "Verified Elite",
-    detail: "Managed VIP listings with confirmed course ladders",
+    detail: "ELITE / VIP listings with confirmed course ladders",
   },
   {
     id: "discreet",
@@ -31,10 +31,10 @@ const SAFETY_BADGES = [
 ] as const;
 
 function badgeLabel(status: string): string {
-  if (status === "verified_elite") return "Verified Elite";
-  if (status === "managed_vip") return "Managed VIP";
-  if (status === "enterprise") return "Enterprise";
-  return "Basic";
+  if (status === "verified_elite") return "ELITE";
+  if (status === "managed_vip") return "VIP";
+  if (status === "enterprise") return "VIP";
+  return "Directory";
 }
 
 function pricingRows(venues: Venue[]) {
@@ -104,7 +104,7 @@ export function RedditOrganicLanding() {
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-md border border-rose-500/40 bg-rose-950/40 px-2.5 py-1.5">
             <Sparkles className="h-3.5 w-3.5" />
-            {eliteCount} Verified / Managed VIP
+            {eliteCount} ELITE / VIP
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-md border border-rose-500/40 bg-rose-950/40 px-2.5 py-1.5">
             <ShieldCheck className="h-3.5 w-3.5" />

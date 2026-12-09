@@ -1,12 +1,11 @@
 "use client";
 
-import { BadgeCheck, Crown, Gem } from "lucide-react";
+import { BadgeCheck, Crown } from "lucide-react";
 import type { ManagedBadgeVariant } from "@/lib/venue-highlights";
 import {
-  ENTERPRISE_MONTHLY_PRICE,
+  ELITE_MONTHLY_PRICE,
   VIP_BADGE_ELITE,
   VIP_BADGE_ENTERPRISE,
-  VIP_BADGE_MANAGED,
   VIP_MONTHLY_PRICE,
 } from "@/lib/listing-tier";
 
@@ -19,36 +18,27 @@ export function ManagedBadge({
   variant?: ManagedBadgeVariant;
   size?: "sm" | "md";
   showPlan?: boolean;
-  /** When true, render Enterprise Ultimate chrome. */
+  /** When true, render VIP ($299) chrome. */
   enterprise?: boolean;
 }) {
-  const isEnterprise = enterprise;
-  const isVip = !isEnterprise && variant === "vip";
+  const isVip = enterprise || variant === "vip";
   return (
     <span
       className={
-        isEnterprise
+        isVip
           ? `managed-badge managed-badge-vip managed-badge-${size}`
-          : isVip
-            ? `managed-badge managed-badge-vip managed-badge-${size}`
-            : `managed-badge managed-badge-pro managed-badge-${size}`
+          : `managed-badge managed-badge-pro managed-badge-${size}`
       }
     >
-      {isEnterprise ? (
-        <Gem className="h-3 w-3" aria-hidden />
-      ) : isVip ? (
+      {isVip ? (
         <Crown className="h-3 w-3" aria-hidden />
       ) : (
         <BadgeCheck className="h-3 w-3" aria-hidden />
       )}
-      {isEnterprise
-        ? VIP_BADGE_ENTERPRISE
-        : isVip
-          ? VIP_BADGE_ELITE
-          : VIP_BADGE_MANAGED}
+      {isVip ? VIP_BADGE_ENTERPRISE : VIP_BADGE_ELITE}
       {showPlan ? (
         <em className="managed-badge-plan">
-          {isEnterprise ? ENTERPRISE_MONTHLY_PRICE : VIP_MONTHLY_PRICE}
+          {isVip ? VIP_MONTHLY_PRICE : ELITE_MONTHLY_PRICE}
         </em>
       ) : null}
     </span>

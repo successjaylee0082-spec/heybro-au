@@ -2,110 +2,62 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import {
-  BadgeCheck,
   BriefcaseBusiness,
-  Building2,
-  Megaphone,
+  Crown,
   MessageCircle,
   Send,
   Sparkles,
-  Store,
 } from "lucide-react";
 import { PricingPlans } from "@/components/partners/PricingPlans";
 import { Button } from "@/components/ui/button";
+import { buildWhatsAppHref } from "@/lib/booking-links";
 import {
-  BASIC_MONTHLY_PRICE,
-  ENTERPRISE_MONTHLY_PRICE,
+  AD_PLANS,
+  ELITE_MONTHLY_PRICE,
   VIP_MONTHLY_PRICE,
+  getAdPlan,
+  type AdPlanId,
 } from "@/lib/listing-tier";
-import { BUSINESS_WHATSAPP_HREF } from "@/lib/booking-links";
 
-const PARTNER_WHATSAPP_HREF = BUSINESS_WHATSAPP_HREF;
 const PARTNER_TELEGRAM =
   process.env.NEXT_PUBLIC_PARTNER_TELEGRAM || "heybro_partners";
 
-type ChannelId = "basic" | "vip" | "enterprise";
-
-const CHANNELS: Array<{
-  id: ChannelId;
-  eyebrow: string;
-  title: string;
-  body: string;
-  price: string;
-  bullets: string[];
-  icon: typeof Building2;
-  cta: string;
-}> = [
-  {
-    id: "basic",
-    eyebrow: "Basic Listing",
-    title: `Basic Directory Listing · ${BASIC_MONTHLY_PRICE}`,
-    body: "Get your venue on the Sydney & Melbourne directory with a clean profile, maps link, and call-to-confirm discovery.",
-    price: BASIC_MONTHLY_PRICE,
-    bullets: [
-      "Standard directory card & detail page",
-      "City + category discovery filters",
-      "Call venue CTA for patrons",
-      "Upgrade path to Managed VIP Elite",
-    ],
-    icon: Store,
-    cta: "Start with Basic",
-  },
-  {
-    id: "vip",
-    eyebrow: "Managed VIP Elite",
-    title: `Managed VIP Elite · ${VIP_MONTHLY_PRICE}`,
-    body: "Pin your venue above Basic listings with rose-gold elite chrome, verified badge, live roster, and unlocked WhatsApp / WeChat / Call CTAs.",
-    price: VIP_MONTHLY_PRICE,
-    bullets: [
-      "Priority placement above Basic listings",
-      "VERIFIED ELITE badge + Active Now status",
-      "Direct WhatsApp + WeChat QR messaging",
-      "Promo hooks + highlight widgets",
-    ],
-    icon: BadgeCheck,
-    cta: "Apply for Managed VIP Elite",
-  },
-  {
-    id: "enterprise",
-    eyebrow: "Enterprise Ultimate",
-    title: `Enterprise Ultimate · ${ENTERPRISE_MONTHLY_PRICE}`,
-    body: "Top-of-feed placement with dedicated concierge support, multi-channel booking, and campaign-ready Ultimate branding for flagship venues.",
-    price: ENTERPRISE_MONTHLY_PRICE,
-    bullets: [
-      "Top placement across Sydney & Melbourne",
-      "ULTIMATE badge + dedicated concierge",
-      "Multi-channel booking desk",
-      "Campaign landers & partner features",
-    ],
-    icon: Megaphone,
-    cta: "Talk to Enterprise sales",
-  },
-];
-
 export function B2BCashflowHub({ locale }: { locale: "en" | "zh" }) {
-  const [active, setActive] = useState<ChannelId>("basic");
+  const [active, setActive] = useState<AdPlanId>("elite");
   const [name, setName] = useState("");
   const [business, setBusiness] = useState("");
   const [contact, setContact] = useState("");
   const [note, setNote] = useState("");
   const [sentHint, setSentHint] = useState<string | null>(null);
 
-  const channel = useMemo(
-    () => CHANNELS.find((item) => item.id === active) || CHANNELS[0],
-    [active],
-  );
+  const plan = useMemo(() => getAdPlan(active), [active]);
 
-  const whatsappHref = PARTNER_WHATSAPP_HREF;
   const telegramHref = `https://t.me/${PARTNER_TELEGRAM.replace(/^@/, "")}`;
+
+  function selectPlan(planId: AdPlanId) {
+    setActive(planId);
+  }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    window.open(whatsappHref, "_blank", "noopener,noreferrer");
+    const selected = getAdPlan(active);
+    const href = buildWhatsAppHref(
+      null,
+      [
+        `Hi HeyBro, I'd like to start the 7-day free trial for the ${selected.name} ($${selected.priceAud}) plan.`,
+        name ? `Name: ${name}` : "",
+        business ? `Venue: ${business}` : "",
+        contact ? `Contact: ${contact}` : "",
+        note ? `Notes: ${note}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    );
+    window.open(href, "_blank", "noopener,noreferrer");
     setSentHint(
       locale === "zh"
-        ? "已打开 WhatsApp 商务对话。"
-        : "Opened WhatsApp sales chat with your lead details.",
+        ? "已打开 WhatsApp 销售对话。"
+        : "Opened WhatsApp sales chat with your selected plan.",
     );
   }
 
@@ -123,74 +75,48 @@ export function B2BCashflowHub({ locale }: { locale: "en" | "zh" }) {
         </h1>
         <p>
           {locale === "zh"
-            ? `基础 ${BASIC_MONTHLY_PRICE} · 托管 VIP Elite ${VIP_MONTHLY_PRICE} · 企业 Ultimate ${ENTERPRISE_MONTHLY_PRICE}——直接对接销售渠道。`
-            : `Basic ${BASIC_MONTHLY_PRICE}, Managed VIP Elite ${VIP_MONTHLY_PRICE}, and Enterprise Ultimate ${ENTERPRISE_MONTHLY_PRICE} — with direct sales CTAs for Sydney & Melbourne venues.`}
+            ? `ELITE ${ELITE_MONTHLY_PRICE} · VIP ${VIP_MONTHLY_PRICE}——7 天免费试用后再付费。`
+            : `ELITE ${ELITE_MONTHLY_PRICE} or VIP ${VIP_MONTHLY_PRICE} — try free for 7 days, then pay only if satisfied.`}
         </p>
         <div className="b2b-hero-pills">
           <span>
-            <Store className="h-3.5 w-3.5" />
-            Basic {BASIC_MONTHLY_PRICE}
-          </span>
-          <span>
             <Sparkles className="h-3.5 w-3.5" />
-            VIP Elite {VIP_MONTHLY_PRICE}
+            ELITE {ELITE_MONTHLY_PRICE}
           </span>
           <span>
-            <Megaphone className="h-3.5 w-3.5" />
-            Ultimate {ENTERPRISE_MONTHLY_PRICE}
+            <Crown className="h-3.5 w-3.5" />
+            VIP {VIP_MONTHLY_PRICE}
           </span>
         </div>
       </section>
 
-      <PricingPlans />
+      <PricingPlans onSelectPlan={selectPlan} />
 
-      <div className="b2b-grid">
-        {CHANNELS.map((item) => {
-          const Icon = item.icon;
-          const selected = item.id === active;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              id={item.id === "vip" ? "vip-upgrade" : undefined}
-              className={selected ? "b2b-card is-active" : "b2b-card"}
-              onClick={() => setActive(item.id)}
-            >
-              <div className="b2b-card-kicker">
-                <Icon className="h-4 w-4" />
-                {item.eyebrow}
-              </div>
-              <h2>{item.title}</h2>
-              <p>{item.body}</p>
-              <strong className="b2b-price">{item.price}</strong>
-              <ul>
-                {item.bullets.map((bullet) => (
-                  <li key={bullet}>{bullet}</li>
-                ))}
-              </ul>
-            </button>
-          );
-        })}
-      </div>
-
-      <section className="b2b-lead" aria-label="Partner lead capture">
+      <section
+        id="partner-lead"
+        className="b2b-lead scroll-mt-24"
+        aria-label="Partner lead capture"
+      >
         <div>
           <div className="eyebrow">Lead desk</div>
-          <h2>{channel.cta}</h2>
+          <h2>{plan.ctaText}</h2>
           <p>
             {locale === "zh"
-              ? "留下联系方式，我们会通过 WhatsApp 或 Telegram 跟进。"
-              : "Share your details — we’ll follow up on WhatsApp or Telegram."}
+              ? "选择 ELITE 或 VIP，留下联系方式，我们会通过 WhatsApp 跟进。"
+              : "Pick ELITE or VIP, share your details, and we’ll follow up on WhatsApp."}
           </p>
           <div className="b2b-direct-ctas">
             <a
-              href={whatsappHref}
+              href={buildWhatsAppHref(
+                null,
+                `Hi HeyBro, I'd like to start the 7-day free trial for the ${plan.name} ($${plan.priceAud}) plan.`,
+              )}
               target="_blank"
               rel="noopener noreferrer"
               className="b2b-direct whatsapp"
             >
               <MessageCircle className="h-4 w-4" />
-              {locale === "zh" ? "WhatsApp 商务" : "Business Sales WhatsApp"}
+              {locale === "zh" ? "WhatsApp 销售" : "Business Sales WhatsApp"}
             </a>
             <a
               href={telegramHref}
@@ -204,6 +130,34 @@ export function B2BCashflowHub({ locale }: { locale: "en" | "zh" }) {
           </div>
         </div>
         <form className="b2b-form" onSubmit={onSubmit}>
+          <fieldset className="b2b-plan-radios">
+            <legend>{locale === "zh" ? "选择方案" : "Select plan"}</legend>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              {AD_PLANS.map((item) => (
+                <label
+                  key={item.id}
+                  id={item.id === "vip" ? "vip-upgrade" : undefined}
+                  className={`flex flex-1 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${
+                    active === item.id
+                      ? "border-amber-400 bg-amber-500/10 text-amber-100"
+                      : "border-neutral-700 text-neutral-300"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="ad-plan"
+                    value={item.id}
+                    checked={active === item.id}
+                    onChange={() => selectPlan(item.id)}
+                  />
+                  <span>
+                    {item.name} · ${item.priceAud}/mo
+                    {item.highlight ? " ★" : ""}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <label>
             <span>{locale === "zh" ? "联系人" : "Your name"}</span>
             <input
@@ -238,15 +192,15 @@ export function B2BCashflowHub({ locale }: { locale: "en" | "zh" }) {
               onChange={(event) => setNote(event.target.value)}
               placeholder={
                 locale === "zh"
-                  ? "例如：开通 Managed VIP、零售赞助档期…"
-                  : "e.g. Managed VIP upgrade, retail ad flight…"
+                  ? "例如：开通 VIP 置顶、ELITE 落地页…"
+                  : "e.g. VIP top slot, ELITE landing page…"
               }
               rows={3}
             />
           </label>
           <Button type="submit" className="b2b-submit">
             <Send className="h-4 w-4" />
-            {channel.cta}
+            {plan.ctaText}
           </Button>
           {sentHint ? <p className="b2b-sent">{sentHint}</p> : null}
         </form>

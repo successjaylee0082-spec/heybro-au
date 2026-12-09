@@ -226,7 +226,7 @@ export function sortVenuesByMode(
   origin?: LatLng | null,
 ): RankedVenue[] {
   const ranked = venues.map((venue) => enrichVenueDistance(venue, origin));
-  // Commercial rule: Enterprise / Managed VIP Elite always pin above Basic.
+  // Commercial rule: VIP / ELITE always pin above unpaid directory listings.
   const byTierThen = (
     a: RankedVenue,
     b: RankedVenue,
@@ -247,7 +247,7 @@ export function sortVenuesByMode(
       byTierThen(a, b, (x, y) => x.sortScore - y.sortScore),
     );
   }
-  // Default: VIP first, Sydney/Melbourne core precincts, then CBD / proximity.
+  // Default: paid VIP/ELITE first, Sydney/Melbourne core precincts, then CBD.
   return ranked.sort((a, b) =>
     byTierThen(a, b, (x, y) => {
       const syd = sydneyCbdPriority(x) - sydneyCbdPriority(y);

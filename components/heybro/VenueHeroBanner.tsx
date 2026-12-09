@@ -82,7 +82,7 @@ export function VenueHeroBanner({
             </span>
           ) : (
             <span className="free-listing-chip inline-flex items-center rounded-md border border-neutral-800 bg-neutral-950/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
-              Basic · Free listing
+              Directory listing
             </span>
           )}
           <span className="venue-hero-stars" aria-label="Verified 5 star rating">

@@ -46,7 +46,7 @@ export function SuburbSeoBlock({
         Tonight&apos;s snapshot for {suburbLabel}: {activeNowCount} ACTIVE NOW
         roster {activeNowCount === 1 ? "slot" : "slots"}
         {vipCount > 0
-          ? ` and ${vipCount} Managed VIP / Elite listing${vipCount === 1 ? "" : "s"}`
+          ? ` and ${vipCount} ELITE / VIP listing${vipCount === 1 ? "" : "s"}`
           : ""}
         . Listings are refreshed from the Hey Bro directory daily — always confirm
         hours and availability with the venue before you travel.

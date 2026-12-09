@@ -3,7 +3,13 @@ import {
   type ParsedVenueContent,
 } from "@/lib/venue-content";
 
-export type VenueListingTier = "free" | "managed" | "vip" | "enterprise";
+/** Commercial listing tier. Legacy `managed` / `enterprise` still accepted when reading JSON. */
+export type VenueListingTier =
+  | "free"
+  | "elite"
+  | "vip"
+  | "managed"
+  | "enterprise";
 
 export type HighlightTone = "emerald" | "rose" | "amber" | "violet";
 
@@ -101,8 +107,9 @@ function parseKind(value: unknown): HighlightKind {
 function parseTier(value: unknown): VenueListingTier | undefined {
   if (
     value === "free" ||
-    value === "managed" ||
+    value === "elite" ||
     value === "vip" ||
+    value === "managed" ||
     value === "enterprise"
   ) {
     return value;
@@ -261,6 +268,7 @@ export function resolveVenueVisibility(options: {
   const parsed = parseCustomHighlights(options.customHighlights);
   const isManaged =
     Boolean(options.isManaged) ||
+    parsed.tier === "elite" ||
     parsed.tier === "managed" ||
     parsed.tier === "vip" ||
     parsed.tier === "enterprise";
@@ -278,7 +286,12 @@ export function resolveVenueVisibility(options: {
       ? parsed.managedBadge ||
         (parsed.tier === "vip" || parsed.tier === "enterprise" ? "vip" : "pro")
       : undefined,
-    tier: parsed.tier || undefined,
+    tier:
+      parsed.tier === "managed"
+        ? "elite"
+        : parsed.tier === "enterprise"
+          ? "vip"
+          : parsed.tier || undefined,
     badges: derived,
     promo: parsed.promo || undefined,
     hook: parsed.hook || undefined,

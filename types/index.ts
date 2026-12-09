@@ -123,7 +123,7 @@ export interface Venue {
       subtitle?: string;
     } | null;
     managedBadge?: "pro" | "vip";
-    tier?: "free" | "managed" | "vip" | "enterprise" | null;
+    tier?: "free" | "elite" | "vip" | "managed" | "enterprise" | null;
     wechat?: string | null;
     whatsapp?: string | null;
     telegram?: string | null;
