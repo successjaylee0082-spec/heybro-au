@@ -11,6 +11,7 @@ import {
   Sparkles,
   Store,
 } from "lucide-react";
+import { PricingPlans } from "@/components/partners/PricingPlans";
 import { Button } from "@/components/ui/button";
 import {
   BASIC_MONTHLY_PRICE,
@@ -140,6 +141,8 @@ export function B2BCashflowHub({ locale }: { locale: "en" | "zh" }) {
           </span>
         </div>
       </section>
+
+      <PricingPlans />
 
       <div className="b2b-grid">
         {CHANNELS.map((item) => {
